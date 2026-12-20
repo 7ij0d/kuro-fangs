@@ -2998,6 +2998,14 @@ function CatalogFocusWorkspaceView({ user = null, materials = [], catalogDocumen
       gesture.lastPenPosition = { x: event.clientX, y: event.clientY };
     }
     if (event.pointerType === "touch") {
+      // The paper owns ink; the empty reader surround always remains a
+      // navigation surface. This keeps one-finger page movement available
+      // even while pen/highlighter/select is the selected tool.
+      const startedOnPdfPaper = Boolean(event.target?.closest?.("[data-pdf-page]"));
+      if (sheet?.pdfUrl && activeTool !== "hand" && !startedOnPdfPaper) {
+        debugGesture("touch-workspace-navigation", event, { prevented: false, activeTool });
+        return;
+      }
       if (suspiciousPalmContact({ event, activePenCount: gesture.penPointers.size, lastPenAt: gesture.lastPenAt, lastPenPosition: gesture.lastPenPosition, activeTouchCount: gesture.touches.size })) {
         gesture.rejectedTouches.add(event.pointerId);
         event.preventDefault();
